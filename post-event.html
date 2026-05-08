@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Event - Nigerian Community Events</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>🇳🇬 Naija Events</h1>
+                </div>
+                <nav class="main-nav">
+                    <ul class="nav-list">
+                        <li><a href="../index.html" class="nav-link">Home</a></li>
+                        <li><a href="event-list.html" class="nav-link">Browse Events</a></li>
+                        <li><a href="post-event.html" class="nav-link active">Post Event</a></li>
+                        <li id="adminLink" style="display: none;"><a href="admin.html" class="nav-link">Admin</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-menu">
+                    <div class="notification-bell">
+                        <button class="bell-icon" id="notificationBell" title="Notifications">🔔</button>
+                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                        <div class="notification-panel" id="notificationPanel" style="display: none;">
+                            <div class="panel-header">
+                                <h3>Notifications</h3>
+                                <button class="notifications-clear-all">Clear All</button>
+                            </div>
+                            <div class="notifications-list" id="notificationsList">
+                                <div class="notifications-empty"><p>No notifications yet</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="menu-ellipsis-btn" id="menuEllipsisBtn" title="Menu">⋯</button>
+                    <div class="menu-dropdown" id="menuDropdown" style="display: none;">
+                        <a href="../index.html" class="dropdown-link">Home</a>
+                        <a href="event-list.html" class="dropdown-link">Browse Events</a>
+                        <a href="post-event.html" class="dropdown-link">Post Event</a>
+                        <a href="admin.html" class="dropdown-link">Admin</a>
+                    </div>
+                    <div id="authLoggedOut">
+                        <button class="btn-text" onclick="openAuthModal()">Sign In</button>
+                    </div>
+                    <div id="authLoggedIn" style="display: none;">
+                        <span id="userEmail" class="user-email"></span>
+                        <button class="btn-text" onclick="logoutUser()">Log Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="post-event-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Post a New Event</h1>
+                <p class="page-subtitle">Share your community event with everyone! Your event will be reviewed and approved before publication.</p>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+            <form id="postEventForm" class="event-form">
+                <!-- Event Details Section -->
+                <div class="form-section">
+                    <h2>📋 Event Details</h2>
+                    
+                    <div class="form-group">
+                        <label for="eventTitle">Event Title *</label>
+                        <input type="text" id="eventTitle" placeholder="e.g., Sarah's Wedding Celebration" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventCategory">Category *</label>
+                        <select id="eventCategory" required>
+                            <option value="">Select a category</option>
+                            <option value="Wedding">💍 Wedding</option>
+                            <option value="Festival">🎉 Festival</option>
+                            <option value="Naming">👶 Naming Ceremony</option>
+                            <option value="Birthday">🎂 Birthday Party</option>
+                            <option value="Religious">⛪ Religious Event</option>
+                            <option value="Sports">⚽ Sports Event</option>
+                            <option value="Business">💼 Business Event</option>
+                            <option value="Other">📌 Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventDescription">Description *</label>
+                        <textarea id="eventDescription" placeholder="Describe your event in detail..." rows="5" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventImage">Event Image</label>
+                        <input type="file" id="eventImage" accept="image/*">
+                        <small>Upload a photo (JPG, PNG). Optional.</small>
+                        <div id="imagePreview" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+
+                <!-- Date & Time Section -->
+                <div class="form-section">
+                    <h2>📅 Date & Time</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventDate">Date *</label>
+                            <input type="date" id="eventDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventTime">Time *</label>
+                            <input type="time" id="eventTime" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Section -->
+                <div class="form-section">
+                    <h2>📍 Location</h2>
+                    
+                    <div class="form-group">
+                        <label for="eventLocation">Venue Address *</label>
+                        <input type="text" id="eventLocation" placeholder="e.g., Eko Hotels & Suites, Lagos" required>
+                    </div>
+                </div>
+
+                <!-- Organizer Information -->
+                <div class="form-section">
+                    <h2>👤 Your Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="organizerName">Your Name *</label>
+                        <input type="text" id="organizerName" placeholder="Full name" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="organizerEmail">Email *</label>
+                            <input type="email" id="organizerEmail" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="organizerPhone">Phone</label>
+                            <input type="tel" id="organizerPhone" placeholder="+234 XXX XXX XXXX">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terms -->
+                <div class="form-section">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="agreeTerms" required>
+                        I agree that this event will be reviewed and approved before publication
+                    </label>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Submit Event</button>
+                    <button type="reset" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="event-list.html">Browse Events</a></li>
+                        <li><a href="post-event.html">Post Event</a></li>
+                        <li><a href="admin.html">Admin</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">📘</a>
+                        <a href="#" class="social-icon">🐦</a>
+                        <a href="#" class="social-icon">📷</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: info@naija-events.ng</p>
+                    <p>Phone: +234-8012-345-678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Naija Events. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0 0 0.5rem 0;">Post Event Access</h2>
+                <p style="color: var(--gray-color); margin: 0;">You must log in or create an account to post events</p>
+            </div>
+
+            <!-- Tabs -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color);">
+                <button class="auth-tab-btn active" onclick="switchAuthTab('login')" style="border: none; background: none; padding: 0.8rem 1rem; cursor: pointer; font-size: 1rem; font-weight: 500; color: var(--dark-color); border-bottom: 3px solid var(--primary-color); margin-bottom: -2px;">Login</button>
+                <button class="auth-tab-btn" onclick="switchAuthTab('signup')" style="border: none; background: none; padding: 0.8rem 1rem; cursor: pointer; font-size: 1rem; font-weight: 500; color: var(--gray-color);">Create Account</button>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="loginTab" style="display: block;">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="authEmail" placeholder="Your email" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="authPassword" placeholder="Your password" class="form-input">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="handleAuthLogin()">Login</button>
+            </div>
+
+            <!-- Sign Up Tab -->
+            <div id="signupTab" style="display: none;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="Your full name" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" placeholder="Your email" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create a password" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="signupConfirmPassword" placeholder="Confirm password" class="form-input">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="handleAuthSignup()">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/firebase-config.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-buttons.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    
+    <script>
+        // Initialize auth
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                initializeAuthModule();
+                checkPostEventAuth();
+            });
+        } else {
+            initializeAuthModule();
+            checkPostEventAuth();
+        }
+
+        // Check authentication for post-event page
+        function checkPostEventAuth() {
+            const postEventPage = document.querySelector('.post-event-page');
+            const authModal = document.getElementById('authModal');
+
+            firebase.auth().onAuthStateChanged(function(user) {
+                if (!user) {
+                    // User not logged in
+                    authModal.style.display = 'flex';
+                    postEventPage.style.opacity = '0.5';
+                    postEventPage.style.pointerEvents = 'none';
+                } else {
+                    // User logged in
+                    authModal.style.display = 'none';
+                    postEventPage.style.opacity = '1';
+                    postEventPage.style.pointerEvents = 'auto';
+                }
+            });
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const loginBtn = document.querySelectorAll('.auth-tab-btn')[0];
+            const signupBtn = document.querySelectorAll('.auth-tab-btn')[1];
+
+            if (tab === 'login') {
+                loginTab.style.display = 'block';
+                signupTab.style.display = 'none';
+                loginBtn.style.color = 'var(--dark-color)';
+                loginBtn.style.borderBottomColor = 'var(--primary-color)';
+                signupBtn.style.color = 'var(--gray-color)';
+                signupBtn.style.borderBottomColor = 'transparent';
+            } else {
+                loginTab.style.display = 'none';
+                signupTab.style.display = 'block';
+                loginBtn.style.color = 'var(--gray-color)';
+                loginBtn.style.borderBottomColor = 'transparent';
+                signupBtn.style.color = 'var(--dark-color)';
+                signupBtn.style.borderBottomColor = 'var(--primary-color)';
+            }
+        }
+
+        function handleAuthLogin() {
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
+            }
+
+            firebase.auth().signInWithEmailAndPassword(email, password)
+                .then(user => {
+                    console.log('Logged in:', user.user.email);
+                    // Page will automatically show after auth state updates
+                })
+                .catch(error => {
+                    alert('Login error: ' + error.message);
+                });
+        }
+
+        function handleAuthSignup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            if (!name || !email || !password || !confirmPassword) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            firebase.auth().createUserWithEmailAndPassword(email, password)
+                .then(user => {
+                    console.log('Account created:', user.user.email);
+                    return user.user.updateProfile({
+                        displayName: name
+                    });
+                })
+                .catch(error => {
+                    alert('Sign up error: ' + error.message);
+                });
+        }
+
+        // Form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('postEventForm');
+            const imageInput = document.getElementById('eventImage');
+
+            // Image preview
+            imageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const preview = document.getElementById('imagePreview');
+                
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        preview.innerHTML = `<img src="${event.target.result}" style="max-width: 200px; max-height: 200px; border-radius: 8px; margin-top: 10px;">`;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.innerHTML = '';
+                }
+            });
+
+            // Form submit
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                console.log('Form submitted');
+
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+
+                // Get form values
+                const title = document.getElementById('eventTitle').value.trim();
+                const category = document.getElementById('eventCategory').value;
+                const description = document.getElementById('eventDescription').value.trim();
+                const date = document.getElementById('eventDate').value;
+                const time = document.getElementById('eventTime').value;
+                const location = document.getElementById('eventLocation').value.trim();
+                const organizerName = document.getElementById('organizerName').value.trim();
+                const organizerEmail = document.getElementById('organizerEmail').value.trim();
+                const organizerPhone = document.getElementById('organizerPhone').value.trim();
+                const imageFile = imageInput.files[0];
+                const agreeTerms = document.getElementById('agreeTerms').checked;
+
+                // Validate
+                if (!title || !category || !description || !date || !time || !location || !organizerName || !organizerEmail || !agreeTerms) {
+                    showStatus('❌ Please fill in all required fields', 'error');
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                if (!organizerEmail.includes('@')) {
+                    showStatus('❌ Please enter a valid email', 'error');
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                try {
+                    // Wait for Firebase
+                    let attempts = 0;
+                    while (!window.firebaseDb && attempts < 50) {
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                        attempts++;
+                    }
+
+                    if (!window.firebaseDb) {
+                        showStatus('❌ Firebase connection failed', 'error');
+                        submitBtn.disabled = false;
+                        return;
+                    }
+
+                    showStatus('⏳ Processing event...', 'info');
+
+                    let imageUrl = null;
+
+                    // Upload image if provided
+                    if (imageFile) {
+                        try {
+                            showStatus('⏳ Uploading image...', 'info');
+                            const storage = firebase.storage();
+                            const fileName = `events/${Date.now()}_${imageFile.name}`;
+                            const storageRef = storage.ref(fileName);
+                            
+                            await storageRef.put(imageFile);
+                            imageUrl = await storageRef.getDownloadURL();
+                            console.log('Image uploaded:', imageUrl);
+                        } catch (imgError) {
+                            console.error('Image upload failed:', imgError);
+                            imageUrl = null;
+                        }
+                    }
+
+                    // Prepare event data
+                    const eventDate = new Date(`${date}T${time}`);
+                    const eventData = {
+                        name: title,
+                        category: category,
+                        type: category,
+                        description: description,
+                        date: eventDate.toISOString(),
+                        location: location,
+                        organizer: organizerName,
+                        organizerEmail: organizerEmail,
+                        organizerPhone: organizerPhone,
+                        organizerId: firebase.auth().currentUser.uid,
+                        image: imageUrl || `https://picsum.photos/400/300?random=${Math.random()}`,
+                        status: 'pending',
+                        rsvpCount: 0,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    console.log('Saving event:', eventData);
+
+                    // Save to Firebase
+                    const docRef = await window.firebaseDb.collection('events').add(eventData);
+
+                    if (docRef && docRef.id) {
+                        console.log('Event created:', docRef.id);
+                        showStatus('✅ Event submitted successfully! It will appear on Browse Events once approved.', 'success');
+                        
+                        // Reset form
+                        form.reset();
+                        document.getElementById('imagePreview').innerHTML = '';
+
+                        // Redirect
+                        setTimeout(() => {
+                            window.location.href = 'event-list.html';
+                        }, 2000);
+                    } else {
+                        showStatus('❌ Failed to create event', 'error');
+                        submitBtn.disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showStatus(`❌ Error: ${error.message}`, 'error');
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = message;
+            statusDiv.style.display = 'block';
+            
+            if (type === 'success') {
+                statusDiv.style.backgroundColor = '#dcfce7';
+                statusDiv.style.color = '#166534';
+                statusDiv.style.borderLeftColor = '#22c55e';
+            } else if (type === 'error') {
+                statusDiv.style.backgroundColor = '#fee2e2';
+                statusDiv.style.color = '#991b1b';
+                statusDiv.style.borderLeftColor = '#ef4444';
+            } else if (type === 'info') {
+                statusDiv.style.backgroundColor = '#dbeafe';
+                statusDiv.style.color = '#1e40af';
+                statusDiv.style.borderLeftColor = '#3b82f6';
+            }
+        }
+    </script>
+</body>
+</html>

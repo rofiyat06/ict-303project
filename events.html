@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Events - Naija Events</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>🇳🇬 Naija Events</h1>
+                </div>
+                <nav class="main-nav">
+                    <ul class="nav-list">
+                        <li><a href="../index.html" class="nav-link">Home</a></li>
+                        <li><a href="events.html" class="nav-link active">Browse Events</a></li>
+                        <li><a href="about.html" class="nav-link">About Us</a></li>
+                        <li><a href="post-event.html" class="nav-link">Post Event</a></li>
+                        <li><a href="admin.html" class="nav-link">Admin</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-menu">
+                    <!-- Menu Ellipsis Button -->
+                    <button class="menu-ellipsis-btn" id="menuEllipsisBtn" title="Menu">⋯</button>
+                    
+                    <!-- Dropdown Menu -->
+                    <div class="menu-dropdown" id="menuDropdown" style="display: none;">
+                        <a href="../index.html" class="dropdown-link">Home</a>
+                        <a href="event-list.html" class="dropdown-link">Browse Events</a>
+                        <a href="about.html" class="dropdown-link">About Us</a>
+                        <a href="post-event.html" class="dropdown-link">Post Event</a>
+                        <a href="admin.html" class="dropdown-link">Admin</a>
+                        <a href="profile.html" class="dropdown-link">Profile</a>
+                    </div>
+                    
+                    <!-- Notification Bell -->
+                    <div class="notification-bell">
+                        <button class="bell-icon" id="notificationBell" title="Notifications">🔔</button>
+                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                        
+                        <div class="notification-panel" id="notificationPanel" style="display: none;">
+                            <div class="panel-header">
+                                <h3>Notifications</h3>
+                                <button class="notifications-clear-all">Clear All</button>
+                            </div>
+                            <div class="notifications-list" id="notificationsList">
+                                <div class="notifications-empty"><p>No notifications yet</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="events-page">
+        <div class="container">
+            <h1>Browse Events</h1>
+            
+            <div class="events-container">
+                <!-- Left Side: Calendar, Search & Filters -->
+                <div class="events-sidebar">
+                    <!-- Calendar Widget -->
+                    <div class="calendar-widget">
+                        <h3>Event Calendar</h3>
+                        <div class="calendar-nav">
+                            <button id="prevMonth" class="calendar-btn">←</button>
+                            <span id="monthYear" class="month-year"></span>
+                            <button id="nextMonth" class="calendar-btn">→</button>
+                        </div>
+                        <div class="calendar-header">
+                            <div class="calendar-day-header">Sun</div>
+                            <div class="calendar-day-header">Mon</div>
+                            <div class="calendar-day-header">Tue</div>
+                            <div class="calendar-day-header">Wed</div>
+                            <div class="calendar-day-header">Thu</div>
+                            <div class="calendar-day-header">Fri</div>
+                            <div class="calendar-day-header">Sat</div>
+                        </div>
+                        <div id="calendar" class="calendar"></div>
+                    </div>
+
+                    <!-- Search Box -->
+                    <div class="filter-section">
+                        <h4>Search Events</h4>
+                        <input type="text" id="searchInput" placeholder="Search by name, location..." class="search-input">
+                    </div>
+
+                    <!-- Filter by Type -->
+                    <div class="filter-section">
+                        <h4>Event Type</h4>
+                        <div class="filter-options">
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Wedding">
+                                <span>Weddings</span>
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Festival">
+                                <span>Festivals</span>
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Naming">
+                                <span>Naming Ceremonies</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Filter by Date Range -->
+                    <div class="filter-section">
+                        <h4>Date Range</h4>
+                        <div class="date-inputs">
+                            <div class="date-group">
+                                <label>From:</label>
+                                <input type="date" id="dateFrom" class="date-input">
+                            </div>
+                            <div class="date-group">
+                                <label>To:</label>
+                                <input type="date" id="dateTo" class="date-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset Button -->
+                    <button id="resetFilters" class="btn btn-secondary btn-block">Reset Filters</button>
+                </div>
+
+                <!-- Right Side: Event List & Details -->
+                <div class="events-main">
+                    <!-- Events List -->
+                    <div class="events-list-section">
+                        <div class="events-list-header">
+                            <h3>Events Found</h3>
+                            <span id="eventCount" class="event-count">0</span>
+                        </div>
+                        <div id="eventsList" class="events-list"></div>
+                    </div>
+
+                    <!-- Event Details Panel -->
+                    <div class="event-detail-panel">
+                        <div id="selectedEventDetail" class="selected-event-detail">
+                            <div class="empty-state">
+                                <p>📅 Select an event from the list to view details</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="events.html">Browse Events</a></li>
+                        <li><a href="post-event.html">Post Event</a></li>
+                        <li><a href="admin.html">Admin Panel</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">📘</a>
+                        <a href="#" class="social-icon">🐦</a>
+                        <a href="#" class="social-icon">📷</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: info@naija-events.ng</p>
+                    <p>Phone: +234-8012-345-678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Naija Events. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../assets/js/firebase-config.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-buttons.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/events-page.js"></script>
+</body>
+</html>

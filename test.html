@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Page</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .test { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Event List Page - Test</h1>
+    
+    <div class="test">
+        <h2>Testing Page Load</h2>
+        <p>If you see this page, the server is working.</p>
+        <p><a href="event-list.html">View Event List Page</a></p>
+    </div>
+    
+    <div class="test">
+        <h2>Debug Information</h2>
+        <pre id="debug"></pre>
+    </div>
+    
+    <script>
+        const debug = document.getElementById('debug');
+        
+        debug.textContent += 'Page loaded at: ' + new Date().toLocaleTimeString() + '\n';
+        debug.textContent += 'User Agent: ' + navigator.userAgent.substring(0, 50) + '\n';
+        debug.textContent += 'Document Ready State: ' + document.readyState + '\n';
+        
+        // Check if we can access event-list.html
+        fetch('./event-list.html')
+            .then(r => {
+                debug.textContent += 'event-list.html: HTTP ' + r.status + '\n';
+                if (r.ok) {
+                    debug.textContent += '✓ Page is accessible\n';
+                }
+            })
+            .catch(e => {
+                debug.textContent += '✗ Error fetching page: ' + e.message + '\n';
+            });
+    </script>
+</body>
+</html>

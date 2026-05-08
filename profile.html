@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - Naija Events 🇳🇬</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>🇳🇬 Naija Events</h1>
+                </div>
+                <nav class="main-nav">
+                    <ul class="nav-list">
+                        <li><a href="../index.html" class="nav-link">Home</a></li>
+                        <li><a href="event-list.html" class="nav-link">Browse Events</a></li>
+                        <li><a href="post-event.html" class="nav-link">Post Event</a></li>
+                        <li id="adminLink" style="display: none;"><a href="admin.html" class="nav-link">Admin</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-menu">
+                    <!-- Notification Bell -->
+                    <div class="notification-bell">
+                        <button class="bell-icon" id="notificationBell" title="Notifications">🔔</button>
+                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                        
+                        <div class="notification-panel" id="notificationPanel" style="display: none;">
+                            <div class="panel-header">
+                                <h3>Notifications</h3>
+                                <button class="notifications-clear-all">Clear All</button>
+                            </div>
+                            <div class="notifications-list" id="notificationsList">
+                                <div class="notifications-empty"><p>No notifications yet</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menu Ellipsis Button -->
+                    <button class="menu-ellipsis-btn" id="menuEllipsisBtn" title="Menu">⋯</button>
+                    
+                    <!-- Dropdown Menu -->
+                    <div class="menu-dropdown" id="menuDropdown" style="display: none;">
+                        <a href="../index.html" class="dropdown-link">Home</a>
+                        <a href="event-list.html" class="dropdown-link">Browse Events</a>
+                        <a href="post-event.html" class="dropdown-link">Post Event</a>
+                        <a href="admin.html" class="dropdown-link">Admin</a>
+                        <a href="profile.html" class="dropdown-link">Profile</a>
+                    </div>
+                    
+                    <div id="authLoggedOut">
+                        <button class="btn-text" onclick="openAuthModal()">Sign In</button>
+                    </div>
+                    <div id="authLoggedIn" style="display: none;">
+                        <span id="userEmail" class="user-email"></span>
+                        <button class="btn-text" onclick="logoutUser()">Log Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="profile-page">
+        <div class="container">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-info">
+                    <h1 id="profileName">Your Profile</h1>
+                    <p id="profileEmail" class="profile-email"></p>
+                    <p id="profileMemberSince" class="profile-meta"></p>
+                </div>
+                <button id="editProfileBtn" class="btn btn-primary">Edit Profile</button>
+            </div>
+
+            <!-- Profile Tabs -->
+            <div class="profile-tabs">
+                <button class="tab-button active" data-tab="created">📝 Created Events</button>
+                <button class="tab-button" data-tab="attendees">👥 Event Attendees</button>
+                <button class="tab-button" data-tab="rsvp">✅ RSVP'd Events</button>
+                <button class="tab-button" data-tab="edit">⚙️ Settings</button>
+            </div>
+
+            <!-- Tab Contents -->
+            
+            <!-- Created Events Tab -->
+            <div id="createdTab" class="tab-content active">
+                <h2>Events You Created</h2>
+                <div id="createdEventsList" class="events-grid"></div>
+            </div>
+
+            <!-- Attendees Tab (for created events) -->
+            <div id="attendeesTab" class="tab-content">
+                <h2>Attendees for Your Events</h2>
+                <div id="attendeesList"></div>
+            </div>
+
+            <!-- RSVP'd Events Tab -->
+            <div id="rsvpTab" class="tab-content">
+                <h2>Events You're Attending</h2>
+                <div id="rsvpEventsList" class="events-grid"></div>
+            </div>
+
+            <!-- Edit Profile Tab -->
+            <div id="editTab" class="tab-content">
+                <h2>Profile Settings</h2>
+                <form id="profileForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="displayName">Display Name</label>
+                        <input type="text" id="displayName" placeholder="Enter your display name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input type="tel" id="phoneNumber" placeholder="+234-8012-345-678">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" placeholder="e.g., Lagos, Nigeria">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio">Bio</label>
+                        <textarea id="bio" placeholder="Tell us about yourself..." rows="4"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="discardChanges()">Cancel</button>
+                    </div>
+
+                    <div id="profileMessage" class="message"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="event-list.html">Browse Events</a></li>
+                        <li><a href="post-event.html">Post Event</a></li>
+                        <li><a href="profile.html">My Profile</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">📘</a>
+                        <a href="#" class="social-icon">🐦</a>
+                        <a href="#" class="social-icon">📷</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: info@naija-events.ng</p>
+                    <p>Phone: +234-8012-345-678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Naija Events. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="authModalTitle">Sign In</h2>
+                <button class="close-btn" onclick="closeAuthModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="authForm">
+                    <div class="form-group">
+                        <label for="authEmail">Email</label>
+                        <input type="email" id="authEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="authPassword">Password</label>
+                        <input type="password" id="authPassword" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large">Sign In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/firebase-config.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-buttons.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/profile.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', initProfilePage);
+    </script>
+</body>
+</html>

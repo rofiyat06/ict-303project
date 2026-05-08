@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Events - Nigerian Community Events</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>🇳🇬 Naija Events</h1>
+                </div>
+                <nav class="main-nav">
+                    <ul class="nav-list">
+                        <li><a href="../index.html" class="nav-link">Home</a></li>
+                        <li><a href="event-list.html" class="nav-link active">Browse Events</a></li>
+                        <li><a href="post-event.html" class="nav-link">Post Event</a></li>
+                        <li id="adminLink" style="display: none;"><a href="admin.html" class="nav-link">Admin</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-menu">
+                    <!-- Notification Bell -->
+                    <div class="notification-bell">
+                        <button class="bell-icon" id="notificationBell" title="Notifications">🔔</button>
+                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                        
+                        <div class="notification-panel" id="notificationPanel" style="display: none;">
+                            <div class="panel-header">
+                                <h3>Notifications</h3>
+                                <button class="notifications-clear-all">Clear All</button>
+                            </div>
+                            <div class="notifications-list" id="notificationsList">
+                                <div class="notifications-empty"><p>No notifications yet</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menu Ellipsis Button -->
+                    <button class="menu-ellipsis-btn" id="menuEllipsisBtn" title="Menu">⋯</button>
+                    
+                    <!-- Dropdown Menu -->
+                    <div class="menu-dropdown" id="menuDropdown" style="display: none;">
+                        <a href="../index.html" class="dropdown-link">Home</a>
+                        <a href="event-list.html" class="dropdown-link">Browse Events</a>
+                        <a href="post-event.html" class="dropdown-link">Post Event</a>
+                        <a href="admin.html" class="dropdown-link">Admin</a>
+                        <a href="profile.html" class="dropdown-link">Profile</a>
+                    </div>
+                    
+                    <div id="authLoggedOut">
+                        <button class="btn-text" onclick="openAuthModal()">Sign In</button>
+                    </div>
+                    <div id="authLoggedIn" style="display: none;">
+                        <span id="userEmail" class="user-email"></span>
+                        <button class="btn-text" onclick="logoutUser()">Log Out</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="events-page">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <h1>Discover Events</h1>
+                    <p class="page-subtitle">Find and join amazing events happening across Nigeria</p>
+                </div>
+                <a href="post-event.html" class="btn btn-primary">Post Event</a>
+            </div>
+
+            <!-- Quick Stats Section -->
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="stat-card-icon">💍</div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-label">Weddings</div>
+                        <div id="weddingCount" class="stat-card-value">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon">🎉</div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-label">Festivals</div>
+                        <div id="festivalCount" class="stat-card-value">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon">👶</div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-label">Naming Ceremonies</div>
+                        <div id="namingCount" class="stat-card-value">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon">📅</div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-label">Total Events</div>
+                        <div id="totalEventCount" class="stat-card-value">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="events-layout">
+                <!-- Sidebar - Search & Filters -->
+                <aside class="events-sidebar">
+                    <div class="sidebar-card">
+                        <h3 class="sidebar-title">Search Events</h3>
+                        <input type="text" id="searchInput" placeholder="Search by name, location..." class="search-box">
+                    </div>
+
+                    <!-- Calendar Widget -->
+                    <div class="sidebar-card">
+                        <h3 class="sidebar-title">Calendar</h3>
+                        <div class="calendar-nav">
+                            <button id="prevMonth" class="calendar-nav-btn">‹</button>
+                            <span id="monthYear" class="month-year-display"></span>
+                            <button id="nextMonth" class="calendar-nav-btn">›</button>
+                        </div>
+                        <div class="calendar-header">
+                            <div class="calendar-day-header">S</div>
+                            <div class="calendar-day-header">M</div>
+                            <div class="calendar-day-header">T</div>
+                            <div class="calendar-day-header">W</div>
+                            <div class="calendar-day-header">T</div>
+                            <div class="calendar-day-header">F</div>
+                            <div class="calendar-day-header">S</div>
+                        </div>
+                        <div id="calendar" class="calendar"></div>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="sidebar-card">
+                        <h3 class="sidebar-title">Categories</h3>
+                        <div class="filter-options">
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Wedding">
+                                <span>💍 Weddings</span>
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Festival">
+                                <span>🎉 Festivals</span>
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Naming">
+                                <span>👶 Naming Ceremonies</span>
+                            </label>
+                            <label class="filter-checkbox">
+                                <input type="checkbox" name="eventType" value="Birthday">
+                                <span>🎂 Birthday Parties</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Date Range Filter -->
+                    <div class="sidebar-card">
+                        <h3 class="sidebar-title">Date Range</h3>
+                        <div class="date-range-group">
+                            <div class="date-input-group">
+                                <label>From</label>
+                                <input type="date" id="dateFrom" class="date-input">
+                            </div>
+                            <div class="date-input-group">
+                                <label>To</label>
+                                <input type="date" id="dateTo" class="date-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Actions -->
+                    <button id="resetFilters" class="btn btn-secondary btn-block">Clear Filters</button>
+                </aside>
+
+                <!-- Main Content - Event List -->
+                <section class="events-main">
+                    <!-- Filter Bar -->
+                    <div class="filter-bar">
+                        <div class="filter-info">
+                            <h2 class="results-title">Events</h2>
+                            <span class="results-count">
+                                <span id="eventCount">0</span> results
+                            </span>
+                        </div>
+                        <div class="sort-box">
+                            <label for="sortBy" class="sort-label">Sort:</label>
+                            <select id="sortBy" class="sort-select">
+                                <option value="date-asc">Date: Upcoming</option>
+                                <option value="date-desc">Date: Latest</option>
+                                <option value="name-asc">Name: A - Z</option>
+                                <option value="name-desc">Name: Z - A</option>
+                                <option value="rsvp-desc">Most Popular</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Events Grid -->
+                    <div id="eventsList" class="events-grid"></div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <div class="empty-state-content">
+                            <div class="empty-state-icon">🔍</div>
+                            <h3>No Events Found</h3>
+                            <p>Try adjusting your filters to find events</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Debug Info (Hidden) -->
+        <div id="debugInfo" style="display: none;">
+            <div id="debugOutput"></div>
+        </div>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="authModalTitle">Sign In</h2>
+                <button class="close-btn" onclick="closeAuthModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <label for="authEmail">Email</label>
+                        <input type="email" id="authEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="authPassword">Password</label>
+                        <input type="password" id="authPassword" placeholder="Enter your password" required>
+                    </div>
+                    <div class="form-group" id="confirmPasswordGroup" style="display: none;">
+                        <label for="authConfirmPassword">Confirm Password</label>
+                        <input type="password" id="authConfirmPassword" placeholder="Confirm your password">
+                    </div>
+                    <div id="authMessage" class="auth-message" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign In</button>
+                </form>
+                <div class="auth-toggle">
+                    <p id="authToggleText">Don't have an account? <button type="button" class="btn-link" onclick="toggleAuthMode()">Sign Up</button></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="event-list.html">Browse Events</a></li>
+                        <li><a href="post-event.html">Post Event</a></li>
+                        <li id="adminFooterLink" style="display: none;"><a href="admin.html">Admin Panel</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">📘</a>
+                        <a href="#" class="social-icon">🐦</a>
+                        <a href="#" class="social-icon">📷</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: info@naija-events.ng</p>
+                    <p>Phone: +234-8012-345-678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Naija Events. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../assets/js/firebase-config.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-buttons.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script src="../assets/js/event-list.js"></script>
+    
+    <!-- Initialize Auth after all scripts are loaded -->
+    <script>
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeAuthModule);
+        } else {
+            initializeAuthModule();
+        }
+    </script>
+</body>
+</html>

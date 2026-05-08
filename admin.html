@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Naija Events</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>🇳🇬 Naija Events</h1>
+                </div>
+                <nav class="main-nav">
+                    <ul class="nav-list">
+                        <li><a href="../index.html" class="nav-link">Home</a></li>
+                        <li><a href="event-list.html" class="nav-link">Browse Events</a></li>
+                        <li><a href="post-event.html" class="nav-link">Post Event</a></li>
+                        <li><a href="admin.html" class="nav-link active">Admin</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-menu">
+                    <!-- Notification Bell -->
+                    <div class="notification-bell">
+                        <button class="bell-icon" id="notificationBell" title="Notifications">🔔</button>
+                        <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                        
+                        <div class="notification-panel" id="notificationPanel" style="display: none;">
+                            <div class="panel-header">
+                                <h3>Notifications</h3>
+                                <button class="notifications-clear-all">Clear All</button>
+                            </div>
+                            <div class="notifications-list" id="notificationsList">
+                                <div class="notifications-empty"><p>No notifications yet</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menu Ellipsis Button -->
+                    <button class="menu-ellipsis-btn" id="menuEllipsisBtn" title="Menu">⋯</button>
+                    
+                    <!-- Dropdown Menu -->
+                    <div class="menu-dropdown" id="menuDropdown" style="display: none;">
+                        <a href="../index.html" class="dropdown-link">Home</a>
+                        <a href="event-list.html" class="dropdown-link">Browse Events</a>
+                        <a href="post-event.html" class="dropdown-link">Post Event</a>
+                        <a href="admin.html" class="dropdown-link">Admin</a>
+                        <a href="profile.html" class="dropdown-link">Profile</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Login Page -->
+    <main id="loginPage" class="admin-login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>🔐 Admin Login</h1>
+                <p class="login-subtitle">Sign in to manage events</p>
+
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">Sign In</button>
+
+                    <div id="loginError" class="error-message"></div>
+                </form>
+
+                <div class="login-footer">
+                    <p>Don't have an admin account? <a href="#" onclick="showSignUp()">Sign up here</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Admin Dashboard -->
+    <main id="dashboardPage" class="admin-dashboard-page" style="display: none;">
+        <div class="container">
+            <!-- Admin Header -->
+            <div class="admin-header">
+                <div class="admin-header-left">
+                    <h1>📊 Admin Dashboard</h1>
+                    <p id="adminEmail" class="admin-email"></p>
+                </div>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <section class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalEvents">0</div>
+                        <div class="stat-label">Total Events</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="pendingCount">0</div>
+                        <div class="stat-label">Pending Approval</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="approvedCount">0</div>
+                        <div class="stat-label">Approved Events</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="rsvpCount">0</div>
+                        <div class="stat-label">Total RSVPs</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="tab-button active" data-tab="pending">⏳ Pending Events</button>
+                <button class="tab-button" data-tab="approved">✅ Approved Events</button>
+                <button class="tab-button" data-tab="rejected">❌ Rejected Events</button>
+                <button class="tab-button" data-tab="post-event">📝 Post New Event</button>
+                <button class="tab-button" data-tab="rsvps">👥 RSVP List</button>
+            </div>
+
+            <!-- Tab Contents -->
+
+            <!-- Pending Events Tab -->
+            <div id="pendingTab" class="tab-content active">
+                <h2>Events Pending Approval</h2>
+                <div id="pendingEventsList" class="events-table"></div>
+            </div>
+
+            <!-- Approved Events Tab -->
+            <div id="approvedTab" class="tab-content">
+                <h2>Approved Events</h2>
+                <div id="approvedEventsList" class="events-table"></div>
+            </div>
+
+            <!-- Rejected Events Tab -->
+            <div id="rejectedTab" class="tab-content">
+                <h2>Rejected Events</h2>
+                <div id="rejectedEventsList" class="events-table"></div>
+            </div>
+
+            <!-- Post Event Tab -->
+            <div id="postEventTab" class="tab-content">
+                <h2>Post New Event</h2>
+                <form id="postEventForm" class="post-event-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventName">Event Name *</label>
+                            <input type="text" id="eventName" placeholder="e.g., Osun Osogbo Festival" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventType">Event Type *</label>
+                            <select id="eventType" required>
+                                <option value="">Select Type</option>
+                                <option value="Wedding">Wedding</option>
+                                <option value="Festival">Festival</option>
+                                <option value="Naming">Naming Ceremony</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventDate">Date *</label>
+                            <input type="date" id="eventDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventTime">Time *</label>
+                            <input type="time" id="eventTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventLocation">Location *</label>
+                        <input type="text" id="eventLocation" placeholder="e.g., Osun State, Nigeria" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventDescription">Description</label>
+                        <textarea id="eventDescription" placeholder="Event description..." rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventOrganizer">Organizer Name</label>
+                        <input type="text" id="eventOrganizer" placeholder="Event organizer">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventImage">Event Image URL</label>
+                            <input type="url" id="eventImage" placeholder="https://example.com/image.jpg">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Post Event</button>
+                        <button type="reset" class="btn btn-secondary">Clear</button>
+                    </div>
+
+                    <div id="postEventMessage" class="message"></div>
+                </form>
+            </div>
+
+            <!-- RSVP List Tab -->
+            <div id="rsvpTab" class="tab-content">
+                <h2>RSVP List</h2>
+                <div id="rsvpList" class="rsvp-table"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="event-list.html">Browse Events</a></li>
+                        <li><a href="post-event.html">Post Event</a></li>
+                        <li><a href="admin.html">Admin Panel</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Follow Us</h4>
+                    <div class="social-links">
+                        <a href="#" class="social-icon">📘</a>
+                        <a href="#" class="social-icon">🐦</a>
+                        <a href="#" class="social-icon">📷</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: info@naija-events.ng</p>
+                    <p>Phone: +234-8012-345-678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Naija Events. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../assets/js/firebase-config.js"></script>
+    <script src="../assets/js/admin-auth.js"></script>
+    <script src="../assets/js/admin-new.js"></script>
+    <script src="../assets/js/ui-buttons.js"></script>
+    <script src="../assets/js/notifications.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', initAdminPage);
+    </script>
+</body>
+</html>
